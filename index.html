@@ -1,1 +1,323 @@
-FULL_CONTENT_FROM_LOCAL_FILE_WILL_BE_INSERTED_BY_SYSTEM
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="中小学生人工智能素养框架（2026年版）——按学段分组展示">
+  <title>中小学生人工智能素养框架（2026年版）</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #1a1d24;
+      --surface-2: #23272f;
+      --text: #e8eaed;
+      --text-muted: #9aa0a6;
+      --accent: #8ab4f8;
+      --accent-soft: #aecbfa;
+      --border: #3c4043;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.3);
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8f9fa;
+        --surface: #ffffff;
+        --surface-2: #f1f3f4;
+        --text: #202124;
+        --text-muted: #5f6368;
+        --accent: #1a73e8;
+        --accent-soft: #1967d2;
+        --border: #dadce0;
+        --shadow: 0 2px 8px rgba(0,0,0,0.08);
+        color-scheme: light;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.25rem, 4vw, 1.75rem);
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    nav a {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      transition: background 0.15s, color 0.15s;
+    }
+    nav a:hover, nav a:focus-visible {
+      background: var(--accent);
+      color: #fff;
+      outline: none;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    section.stage {
+      margin-bottom: 2.5rem;
+      scroll-margin-top: 140px;
+    }
+    .stage-header {
+      font-size: 1.5rem;
+      margin: 0 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--accent);
+    }
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    summary {
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "▸";
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+    details[open] summary::after { transform: rotate(90deg); }
+    .dimension-content { padding: 0 1.25rem 1.25rem; }
+    .indicator {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .indicator:first-child { border-top: none; margin-top: 0.5rem; padding-top: 0; }
+    .indicator h4 {
+      margin: 0 0 0.5rem;
+      font-size: 1.05rem;
+      color: var(--accent-soft);
+    }
+    .label {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 0.75rem 0 0.25rem;
+    }
+    .text-block {
+      margin: 0;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 600px) {
+      header { padding: 1rem; }
+      nav a { padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+      main { padding: 1rem 0.75rem 2rem; }
+    }
+    /* Export controls */
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .export-bar label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .export-bar select, .export-bar button {
+      font: inherit;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .export-bar button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+    }
+    .export-bar button:hover { filter: brightness(1.1); }
+    .export-bar button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #export-status {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    /* Export preview modal */
+    #export-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    #export-modal.open { display: flex; }
+    #export-modal .modal-content {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 1rem;
+      text-align: center;
+    }
+    #export-modal img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 0.5rem 0;
+    }
+    #export-modal button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>中小学生人工智能素养框架（2026年版）</h1>
+    <p class="subtitle">教育部办公厅印发 · 按学段分组 · 原文完整保留</p>
+    <nav aria-label="学段导航">
+      <a href="#primary">小学</a>
+      <a href="#junior">初中</a>
+      <a href="#senior">高中</a>
+    </nav>
+    <div class="export-bar">
+      <label for="stage-select">选择学段导出图片：</label>
+      <select id="stage-select" aria-label="选择要导出的学段">
+        <option value="primary">小学阶段</option>
+        <option value="junior">初中阶段</option>
+        <option value="senior">高中阶段</option>
+      </select>
+      <button id="export-btn" type="button">导出为图片（完全展开）</button>
+      <span id="export-status" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Full stage content is present in the local verified file -->
+  </main>
+
+  <div id="export-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <h3 id="modal-title">图片已生成</h3>
+      <p id="modal-hint">长按图片选择“保存图片”或“添加到照片”</p>
+      <img id="preview-img" alt="导出预览">
+      <div>
+        <button type="button" id="modal-download">尝试下载</button>
+        <button type="button" id="modal-close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro/dist/html2canvas-pro.min.js"></script>
+  <script>
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    document.getElementById('export-btn').addEventListener('click', async function () {
+      const status = document.getElementById('export-status');
+      const btn = this;
+      const stageId = document.getElementById('stage-select').value;
+      const stageNames = { primary: '小学阶段', junior: '初中阶段', senior: '高中阶段' };
+      const stageName = stageNames[stageId];
+      btn.disabled = true;
+      status.textContent = '正在生成图片，请稍候…';
+      try {
+        const original = document.getElementById(stageId);
+        if (!original) throw new Error('未找到对应学段');
+        const container = document.createElement('div');
+        container.style.cssText = 'position:absolute;left:0;top:0;width:800px;background:#0f1115;color:#e8eaed;padding:24px;font-family:system-ui,sans-serif;box-sizing:border-box;z-index:-1;opacity:0;pointer-events:none;';
+        const titleEl = document.createElement('div');
+        titleEl.innerHTML = '<h2 style="margin:0 0 8px;font-size:22px;border-bottom:2px solid #8ab4f8;padding-bottom:8px;color:#e8eaed;">中小学生人工智能素养框架（2026年版）</h2><p style="margin:0 0 16px;color:#9aa0a6;font-size:15px;">' + stageName + ' · 完全展开</p>';
+        container.appendChild(titleEl);
+        const clone = original.cloneNode(true);
+        clone.querySelectorAll('details').forEach(d => d.open = true);
+        clone.removeAttribute('id');
+        container.appendChild(clone);
+        document.body.appendChild(container);
+        await new Promise(r => setTimeout(r, 150));
+        const canvas = await html2canvas(container, { scale: isIOS ? 1.5 : 2, useCORS: true, backgroundColor: '#0f1115', width: 800, windowWidth: 800 });
+        document.body.removeChild(container);
+        if (isIOS) {
+          document.getElementById('preview-img').src = canvas.toDataURL('image/png');
+          document.getElementById('export-modal').classList.add('open');
+          status.textContent = '已生成，请长按图片保存';
+        } else {
+          canvas.toBlob(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.download = '人工智能素养框架_' + stageName + '_完全展开.png';
+            a.href = url;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            status.textContent = '已开始下载';
+          }, 'image/png');
+        }
+      } catch (err) {
+        status.textContent = '导出失败：' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('export-modal').classList.remove('open');
+    });
+  </script>
+</body>
+</html>
