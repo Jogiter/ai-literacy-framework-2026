@@ -46,10 +46,6 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 1.25rem 1.5rem;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: var(--shadow);
     }
     h1 {
       margin: 0 0 0.25rem;
@@ -61,35 +57,42 @@
       color: var(--text-muted);
       font-size: 0.9rem;
     }
-    nav {
+    .tabs {
       display: flex;
       gap: 0.5rem;
       margin-top: 1rem;
       flex-wrap: wrap;
     }
-    nav a {
-      padding: 0.5rem 1rem;
+    .tabs button {
+      padding: 0.5rem 1.1rem;
       border-radius: 999px;
       background: var(--surface-2);
       color: var(--text);
-      text-decoration: none;
-      font-weight: 500;
       border: 1px solid var(--border);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
-    nav a:hover, nav a:focus-visible {
+    .tabs button[aria-selected="true"] {
       background: var(--accent);
       color: #fff;
-      outline: none;
+      border-color: var(--accent);
     }
+    .tabs button:hover, .tabs button:focus-visible {
+      outline: none;
+      background: var(--accent);
+      color: #fff;
+    }
+    .stage { display: none; }
+    .stage.active { display: block; }
     main {
       max-width: 900px;
       margin: 0 auto;
       padding: 1.5rem 1rem 3rem;
     }
     section.stage {
-      margin-bottom: 2.5rem;
-      scroll-margin-top: 140px;
+      margin-bottom: 2rem;
     }
     .stage-header {
       font-size: 1.5rem;
@@ -168,9 +171,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.75rem;
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--border);
+      margin: 1rem 0 0;
     }
     .export-bar label {
       font-size: 0.9rem;
@@ -233,26 +234,20 @@
   <header>
     <h1>中小学生人工智能素养框架（2026年版）</h1>
     <p class="subtitle">教育部办公厅印发 · 按学段分组 · 原文完整保留</p>
-    <nav aria-label="学段导航">
-      <a href="#primary">小学</a>
-      <a href="#junior">初中</a>
-      <a href="#senior">高中</a>
-    </nav>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-stage="primary">小学</button>
+      <button type="button" role="tab" aria-selected="false" data-stage="junior">初中</button>
+      <button type="button" role="tab" aria-selected="false" data-stage="senior">高中</button>
+    </div>
     <div class="export-bar">
-      <label for="stage-select">选择学段导出图片：</label>
-      <select id="stage-select" aria-label="选择要导出的学段">
-        <option value="primary">小学阶段</option>
-        <option value="junior">初中阶段</option>
-        <option value="senior">高中阶段</option>
-      </select>
-      <button id="export-btn" type="button">导出为图片（完全展开）</button>
+      <button id="export-btn" type="button">导出当前学段为图片（完全展开）</button>
       <span id="export-status" aria-live="polite"></span>
     </div>
   </header>
 
   <main>
     <!-- 小学 -->
-    <section id="primary" class="stage">
+    <section id="primary" class="stage active">
       <h2 class="stage-header">小学阶段</h2>
       <p style="color:var(--text-muted); margin-top:-0.5rem;">注重感知体验，形成初步认知与基本意识</p>
 
@@ -615,10 +610,21 @@
   <script>
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+    // Tab switching
+    const tabs = document.querySelectorAll('.tabs button');
+    const stages = document.querySelectorAll('.stage');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const stageId = tab.dataset.stage;
+        tabs.forEach(t => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        stages.forEach(s => s.classList.toggle('active', s.id === stageId));
+      });
+    });
+
     document.getElementById('export-btn').addEventListener('click', async function () {
       const status = document.getElementById('export-status');
       const btn = this;
-      const stageId = document.getElementById('stage-select').value;
+      const stageId = document.querySelector('.tabs button[aria-selected="true"]').dataset.stage;
       const stageNames = { primary: '小学阶段', junior: '初中阶段', senior: '高中阶段' };
       const stageName = stageNames[stageId];
 
