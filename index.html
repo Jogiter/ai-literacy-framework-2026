@@ -629,62 +629,32 @@
         const original = document.getElementById(stageId);
         if (!original) throw new Error('未找到对应学段');
 
-        const container = document.createElement('div');
-        container.style.cssText = `
-          position: absolute;
-          left: 0;
-          top: 0;
-          width: 800px;
-          background: #0f1115;
-          color: #e8eaed;
-          padding: 24px;
-          font-family: system-ui, -apple-system, sans-serif;
-          box-sizing: border-box;
-          z-index: -1;
-          opacity: 0;
-          pointer-events: none;
-        `;
+        // Temporarily force all details open on the real element
+        const details = Array.from(original.querySelectorAll('details'));
+        const originalOpen = details.map(d => d.open);
+        details.forEach(d => d.open = true);
 
-        const titleEl = document.createElement('div');
-        titleEl.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:22px;border-bottom:2px solid #8ab4f8;padding-bottom:8px;color:#e8eaed;">
-            中小学生人工智能素养框架（2026年版）
-          </h2>
-          <p style="margin:0 0 16px;color:#9aa0a6;font-size:15px;">${stageName} · 完全展开</p>
-        `;
-        container.appendChild(titleEl);
-
-        const clone = original.cloneNode(true);
-        clone.querySelectorAll('details').forEach(d => { d.open = true; });
-        clone.removeAttribute('id');
-        // Force styles for capture reliability
-        clone.querySelectorAll('.text-block').forEach(el => {
-          el.style.background = '#0f1115';
-          el.style.borderLeft = '3px solid #8ab4f8';
-        });
-        container.appendChild(clone);
-
-        document.body.appendChild(container);
-        await new Promise(r => setTimeout(r, 150));
+        // Small delay for layout
+        await new Promise(r => setTimeout(r, 100));
 
         const scale = isIOS ? 1.5 : 2;
-        const canvas = await html2canvas(container, {
+        const canvas = await html2canvas(original, {
           scale,
           useCORS: true,
-          allowTaint: false,
           backgroundColor: '#0f1115',
           logging: false,
-          width: 800,
-          windowWidth: 800,
-          height: container.scrollHeight
+          scrollX: 0,
+          scrollY: -window.scrollY,
+          windowWidth: original.scrollWidth,
+          width: original.scrollWidth
         });
 
-        document.body.removeChild(container);
+        // Restore original open states
+        details.forEach((d, i) => d.open = originalOpen[i]);
 
         const filename = `人工智能素养框架_${stageName}_完全展开.png`;
 
         if (isIOS) {
-          // iOS: show preview for long-press save
           const modal = document.getElementById('export-modal');
           const img = document.getElementById('preview-img');
           img.src = canvas.toDataURL('image/png');
@@ -697,7 +667,6 @@
             a.click();
           };
         } else {
-          // Desktop / Android: blob download
           canvas.toBlob(blob => {
             if (!blob) throw new Error('生成失败');
             const url = URL.createObjectURL(blob);
