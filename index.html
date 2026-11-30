@@ -629,27 +629,43 @@
         const original = document.getElementById(stageId);
         if (!original) throw new Error('未找到对应学段');
 
-        // Temporarily force all details open on the real element
+        // Scroll into view and force all details open
+        original.scrollIntoView({ block: 'start' });
         const details = Array.from(original.querySelectorAll('details'));
         const originalOpen = details.map(d => d.open);
         details.forEach(d => d.open = true);
 
-        // Small delay for layout
+        await new Promise(r => setTimeout(r, 200));
+
+        // Create a temporary title wrapper for the image
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = 'background:#0f1115;color:#e8eaed;padding:24px;width:800px;box-sizing:border-box;';
+        const title = document.createElement('div');
+        title.innerHTML = `<h2 style="margin:0 0 8px;font-size:22px;border-bottom:2px solid #8ab4f8;padding-bottom:8px;">中小学生人工智能素养框架（2026年版）</h2><p style="margin:0 0 16px;color:#9aa0a6;font-size:15px;">${stageName} · 完全展开</p>`;
+        wrapper.appendChild(title);
+        const clone = original.cloneNode(true);
+        clone.removeAttribute('id');
+        wrapper.appendChild(clone);
+
+        // Position off-screen but fully visible to html2canvas
+        wrapper.style.position = 'absolute';
+        wrapper.style.left = '-9999px';
+        wrapper.style.top = '0';
+        document.body.appendChild(wrapper);
+
         await new Promise(r => setTimeout(r, 100));
 
         const scale = isIOS ? 1.5 : 2;
-        const canvas = await html2canvas(original, {
+        const canvas = await html2canvas(wrapper, {
           scale,
           useCORS: true,
           backgroundColor: '#0f1115',
           logging: false,
-          scrollX: 0,
-          scrollY: -window.scrollY,
-          windowWidth: original.scrollWidth,
-          width: original.scrollWidth
+          width: 800,
+          windowWidth: 800
         });
 
-        // Restore original open states
+        document.body.removeChild(wrapper);
         details.forEach((d, i) => d.open = originalOpen[i]);
 
         const filename = `人工智能素养框架_${stageName}_完全展开.png`;
@@ -660,12 +676,6 @@
           img.src = canvas.toDataURL('image/png');
           modal.classList.add('open');
           status.textContent = '已生成，请长按图片保存';
-          document.getElementById('modal-download').onclick = () => {
-            const a = document.createElement('a');
-            a.download = filename;
-            a.href = img.src;
-            a.click();
-          };
         } else {
           canvas.toBlob(blob => {
             if (!blob) throw new Error('生成失败');
@@ -685,7 +695,7 @@
         status.textContent = '导出失败：' + (err.message || '未知错误');
       } finally {
         btn.disabled = false;
-        setTimeout(() => { if (!document.getElementById('export-modal').classList.contains('open')) status.textContent = ''; }, 4000);
+        setTimeout(() => { if (!document.getElementById('export-modal').classList.contains('open')) status.textContent = ''; }, 5000);
       }
     });
 
